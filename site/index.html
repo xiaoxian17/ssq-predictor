@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>双色球预测实验室 · 13 大模型对照</title>
+  <style>
+    :root {
+      --bg: #0b0d13;
+      --surface: #131622;
+      --surface-2: #191d2d;
+      --border: #252b40;
+      --text: #eef1f7;
+      --muted: #8b95b0;
+      --red: #ef4444;
+      --blue: #3b82f6;
+      --good: #22c55e;
+      --warn: #eab308;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: radial-gradient(circle at top right, rgba(239, 68, 68, 0.08), transparent 40%),
+                  radial-gradient(circle at top left, rgba(59, 130, 246, 0.08), transparent 40%), var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    .container { max-width: 1120px; margin: 0 auto; padding: 20px 16px 60px; }
+    header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; padding-bottom: 18px; border-bottom: 1px solid var(--border); margin-bottom: 22px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: linear-gradient(135deg, #ef4444, #3b82f6);
+      display: grid; place-items: center; font-weight: 800; font-size: 16px; color: #fff;
+    }
+    h1 { font-size: 20px; font-weight: 700; }
+    .sub { color: var(--muted); font-size: 12px; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tab {
+      background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+      padding: 7px 14px; border-radius: 999px; cursor: pointer; font-size: 13px;
+    }
+    .tab.active { background: #ef4444; border-color: #ef4444; color: #fff; font-weight: 600; }
+    .meta-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 22px; }
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px;
+    }
+    .stat-label { color: var(--muted); font-size: 12px; margin-bottom: 4px; }
+    .stat-val { font-size: 19px; font-weight: 700; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .section-title { font-size: 15px; font-weight: 700; margin: 18px 0 12px; display: flex; align-items: center; gap: 8px; }
+    .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(239,68,68,.18); color: #fca5a5; }
+    .models-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+    .model-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px;
+    }
+    .model-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; font-size: 14px; font-weight: 600; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+    .balls { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
+    .ball {
+      width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+      font-size: 12px; font-weight: 700; color: #fff;
+    }
+    .ball.red { background: linear-gradient(135deg, #ef4444, #b91c1c); }
+    .ball.blue { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+    .ball.hit { outline: 2px solid #22c55e; outline-offset: 1px; }
+    .ball.dim { opacity: .42; }
+    .card-panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px; overflow-x: auto;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th { color: var(--muted); font-weight: 600; font-size: 12px; }
+    .good { color: var(--good); font-weight: 600; }
+    .muted { color: var(--muted); }
+    .bar-wrap { width: 110px; height: 8px; background: var(--surface-2); border-radius: 999px; overflow: hidden; display: inline-block; vertical-align: middle; margin-right: 6px; }
+    .bar { height: 100%; border-radius: 999px; }
+    .hidden { display: none; }
+    .vote-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); gap: 6px; }
+    .vote-cell { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 6px 4px; text-align: center; font-size: 12px; }
+    .vote-cell .num { font-weight: 700; }
+    .vote-cell .cnt { color: var(--muted); font-size: 11px; }
+    .vote-cell.hot { border-color: #ef4444; background: rgba(239,68,68,.15); }
+    .vote-cell.bhot { border-color: #3b82f6; background: rgba(59,130,246,.18); }
+    .hist-item { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+    .hist-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">双</div>
+        <div>
+          <h1>双色球预测实验室 · 13 大模型</h1>
+          <div class="sub" id="updatedAt">加载中...</div>
+        </div>
+      </div>
+      <div class="tabs">
+        <button class="tab active" data-tab="latest">最新预测</button>
+        <button class="tab" data-tab="stats">模型排行</button>
+        <button class="tab" data-tab="history">历史回测</button>
+      </div>
+    </header>
+
+    <div class="meta-bar" id="metaBar"></div>
+
+    <div id="tab-latest">
+      <div id="latestSection"></div>
+      <div id="votesSection"></div>
+    </div>
+    <div id="tab-stats" class="hidden">
+      <div id="modelStatsSection"></div>
+      <div id="tiersSection"></div>
+    </div>
+    <div id="tab-history" class="hidden">
+      <div id="historySection"></div>
+    </div>
+  </div>
+
+  <script>
+    const fmt = n => String(n).padStart(2, "0");
+    document.querySelectorAll(".tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        ["latest", "stats", "history"].forEach(t => {
+          document.getElementById("tab-" + t).classList.toggle("hidden", t !== btn.dataset.tab);
+        });
+      });
+    });
+
+    async function load() {
+      const [stats, preds] = await Promise.all([
+        fetch("./data/stats.json?_=" + Date.now()).then(r => r.json()),
+        fetch("./data/predictions.json?_=" + Date.now()).then(r => r.json()),
+      ]);
+      document.getElementById("updatedAt").textContent =
+        `更新于 ${stats.updated_at} · 历史 ${stats.history_count} 期 · 回测 ${stats.settled_backtest_count} 期`;
+
+      document.getElementById("metaBar").innerHTML = `
+        <div class="stat-card">
+          <div class="stat-label">最新开奖 · 第 ${stats.latest_draw_issue} 期 (${stats.latest_draw_date})</div>
+          <div class="stat-val balls">
+            ${stats.latest_draw_red.map(x => `<span class="ball red">${fmt(x)}</span>`).join("")}
+            <span class="ball blue">${fmt(stats.latest_draw_blue)}</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">下期待开奖</div>
+          <div class="stat-val">第 ${stats.next_issue} 期 <span class="sub">${stats.next_date}</span></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">红球榜首（随机 ${stats.random_red_avg}）</div>
+          <div class="stat-val">${stats.model_stats[0].label} <span class="good">${stats.model_stats[0].avg_red_hit}</span></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">历史总期数</div>
+          <div class="stat-val">${stats.history_count} <span class="sub">期</span></div>
+        </div>
+      `;
+
+      const latest = preds[0];
+      document.getElementById("latestSection").innerHTML = `
+        <div class="section-title">第 ${latest.issue} 期 · 13 大模型预测 <span class="badge">待开奖</span></div>
+        <div class="models-grid">
+          ${latest.models.map(m => `
+            <div class="model-card">
+              <div class="model-head"><span><i class="dot" style="background:${m.color}"></i>${m.label}</span></div>
+              <div class="balls">
+                ${m.red.map(x => `<span class="ball red">${fmt(x)}</span>`).join("")}
+                <span class="ball blue">${fmt(m.blue)}</span>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+
+      document.getElementById("votesSection").innerHTML = `
+        <div class="section-title">红球票数分布（01–33）</div>
+        <div class="card-panel"><div class="vote-grid">
+          ${latest.votes.red.map((v, i) => `
+            <div class="vote-cell ${v >= 3 ? 'hot' : ''}">
+              <div class="num">${fmt(i + 1)}</div>
+              <div class="cnt">${v} 票</div>
+            </div>
+          `).join("")}
+        </div></div>
+        <div class="section-title">蓝球票数分布（01–16）</div>
+        <div class="card-panel"><div class="vote-grid">
+          ${latest.votes.blue.map((v, i) => `
+            <div class="vote-cell ${v >= 2 ? 'bhot' : ''}">
+              <div class="num">${fmt(i + 1)}</div>
+              <div class="cnt">${v} 票</div>
+            </div>
+          `).join("")}
+        </div></div>
+      `;
+
+      document.getElementById("modelStatsSection").innerHTML = `
+        <div class="section-title">13 大模型回测排行（近 ${stats.settled_backtest_count} 期）</div>
+        <div class="card-panel">
+          <table>
+            <thead><tr><th>#</th><th>模型</th><th>场均红球(随机 ${stats.random_red_avg})</th><th>蓝球命中率(随机 ${stats.random_blue_pct}%)</th><th>中奖期数</th><th>估算奖金</th></tr></thead>
+            <tbody>
+              ${stats.model_stats.map((m, i) => `
+                <tr>
+                  <td>${i + 1}</td>
+                  <td><i class="dot" style="background:${m.color}"></i>${m.label}</td>
+                  <td class="${m.avg_red_hit > stats.random_red_avg ? 'good' : ''}">${m.avg_red_hit}</td>
+                  <td class="${m.blue_hit_pct > stats.random_blue_pct ? 'good' : ''}">${m.blue_hit_pct}%</td>
+                  <td>${m.win_count} / ${m.issues}</td>
+                  <td>${m.prize_total} 元</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      document.getElementById("tiersSection").innerHTML = `
+        <div class="section-title">红球票数梯队命中率（随机 18.18%）</div>
+        <div class="card-panel">
+          <table>
+            <thead><tr><th>梯队</th><th>命中 / 总样本</th><th>命中率</th></tr></thead>
+            <tbody>
+              ${stats.red_tiers.map(t => `
+                <tr>
+                  <td>${t.tier}</td>
+                  <td>${t.hits} / ${t.total}</td>
+                  <td><span class="bar-wrap"><span class="bar" style="width:${Math.min(100, t.rate_pct * 3)}%;background:#ef4444"></span></span>${t.rate_pct}%</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+        <div class="section-title">蓝球票数梯队命中率（随机 6.25%）</div>
+        <div class="card-panel">
+          <table>
+            <thead><tr><th>梯队</th><th>命中 / 总样本</th><th>命中率</th></tr></thead>
+            <tbody>
+              ${stats.blue_tiers.map(t => `
+                <tr>
+                  <td>${t.tier}</td>
+                  <td>${t.hits} / ${t.total}</td>
+                  <td><span class="bar-wrap"><span class="bar" style="width:${Math.min(100, t.rate_pct * 6)}%;background:#3b82f6"></span></span>${t.rate_pct}%</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      const settled = preds.filter(r => r.real !== null).slice(0, 30);
+      document.getElementById("historySection").innerHTML = `
+        <div class="section-title">最近 30 期回测明细</div>
+        ${settled.map(r => {
+          const rs = new Set(r.real.red);
+          return `
+            <div class="hist-item">
+              <div class="hist-head">
+                <strong>第 ${r.issue} 期 <span class="muted">${r.date}</span></strong>
+                <div class="balls">
+                  ${r.real.red.map(x => `<span class="ball red">${fmt(x)}</span>`).join("")}
+                  <span class="ball blue">${fmt(r.real.blue)}</span>
+                </div>
+              </div>
+              <div class="models-grid">
+                ${r.models.map(m => `
+                  <div class="model-card" style="padding:10px">
+                    <div class="model-head" style="margin-bottom:6px;font-size:12px">
+                      <span><i class="dot" style="background:${m.color}"></i>${m.label}</span>
+                      <span class="${m.prize > 0 ? 'good' : 'muted'}">${m.red_hits}+${m.blue_hit}${m.prize > 0 ? ` · ${m.level}` : ''}</span>
+                    </div>
+                    <div class="balls">
+                      ${m.red.map(x => `<span class="ball red ${rs.has(x) ? 'hit' : 'dim'}" style="width:24px;height:24px;font-size:11px">${fmt(x)}</span>`).join("")}
+                      <span class="ball blue ${m.blue === r.real.blue ? 'hit' : 'dim'}" style="width:24px;height:24px;font-size:11px">${fmt(m.blue)}</span>
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          `;
+        }).join("")}
+      `;
+    }
+    load().catch(err => {
+      document.getElementById("updatedAt").textContent = "数据加载失败：" + err.message;
+    });
+  </script>
+</body>
+</html>
