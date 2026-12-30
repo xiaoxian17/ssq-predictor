@@ -34,6 +34,7 @@ concurrency:
 jobs:
   update-and-deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 8
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -53,11 +54,14 @@ jobs:
           pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu
 
       - name: Fetch history & run 13 models
+        env:
+          OMP_NUM_THREADS: "1"
+          MKL_NUM_THREADS: "1"
         run: |
           if [ "${{ github.event.inputs.full }}" = "true" ]; then
-            python3 scripts/update.py --full --backtest 100
+            python3 -u scripts/update.py --full --backtest 100
           else
-            python3 scripts/update.py --backtest 100
+            python3 -u scripts/update.py --backtest 100
           fi
 
       - name: Save fetch diagnostics on failure
