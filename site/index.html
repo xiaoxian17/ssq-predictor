@@ -13,7 +13,7 @@
       --red: #e03131;
       --green: #1f8a3c;
       --green-bg: rgba(52, 199, 89, 0.16);
-      --glass: linear-gradient(155deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.44));
+      --glass: linear-gradient(155deg, rgba(255, 255, 255, 0.88), rgba(255, 255, 255, 0.72));
       --glass-strong: linear-gradient(155deg, rgba(255, 255, 255, 0.84), rgba(255, 255, 255, 0.56));
       --glass-border: rgba(255, 255, 255, 0.78);
       --line-soft: rgba(24, 42, 82, 0.07);
@@ -40,7 +40,6 @@
         radial-gradient(58% 48% at 10% 8%, rgba(255, 224, 178, 0.62), transparent 68%),
         radial-gradient(52% 46% at 88% 10%, rgba(178, 218, 255, 0.66), transparent 68%),
         radial-gradient(56% 50% at 50% 92%, rgba(255, 214, 214, 0.46), transparent 70%);
-      background-attachment: fixed;
     }
     .nav-wrap { position: sticky; top: 0; z-index: 20; padding: 12px 20px 6px; }
     .topbar {
@@ -54,8 +53,8 @@
       justify-content: space-between;
       gap: 12px;
       background: var(--glass-strong);
-      backdrop-filter: blur(28px) saturate(190%);
-      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
       border: 1px solid var(--glass-border);
       box-shadow: var(--glass-shadow);
     }
@@ -98,8 +97,6 @@
     }
     .stat-card {
       background: var(--glass);
-      backdrop-filter: blur(26px) saturate(185%);
-      -webkit-backdrop-filter: blur(26px) saturate(185%);
       border: 1px solid var(--glass-border);
       border-radius: 22px;
       padding: 18px 20px;
@@ -148,8 +145,6 @@
     }
     .model-card {
       background: var(--glass);
-      backdrop-filter: blur(24px) saturate(185%);
-      -webkit-backdrop-filter: blur(24px) saturate(185%);
       border: 1px solid var(--glass-border);
       border-radius: 22px;
       padding: 16px 18px;
@@ -197,8 +192,6 @@
     .ball.dim { opacity: 0.26; }
     .card-panel {
       background: var(--glass);
-      backdrop-filter: blur(26px) saturate(185%);
-      -webkit-backdrop-filter: blur(26px) saturate(185%);
       border: 1px solid var(--glass-border);
       border-radius: 22px;
       padding: 12px 18px;
@@ -250,8 +243,6 @@
     .vote-cell.bhot .num { color: var(--blue); }
     .hist-item {
       background: var(--glass);
-      backdrop-filter: blur(26px) saturate(185%);
-      -webkit-backdrop-filter: blur(26px) saturate(185%);
       border: 1px solid var(--glass-border);
       border-radius: 22px;
       padding: 18px 20px;
