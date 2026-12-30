@@ -1,0 +1,112 @@
+name: Daily Update & Deploy
+
+on:
+  schedule:
+    # 每周二、四、日北京时间 22:00（UTC 14:00，双色球 21:15 开奖后）自动更新
+    - cron: "0 14 * * 0,2,4"
+  workflow_dispatch:
+    inputs:
+      full:
+        description: "是否强制全量抓取历史（默认增量）"
+        required: false
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
+  push:
+    branches:
+      - main
+    paths:
+      - "site/**"
+      - "scripts/**"
+      - ".github/workflows/daily-update.yml"
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "ssq-pages"
+  cancel-in-progress: false
+
+jobs:
+  update-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install ML dependencies (CPU)
+        run: |
+          python3 -m pip install --upgrade pip
+          pip install --no-cache-dir numpy xgboost
+          pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu
+
+      - name: Fetch history & run 13 models
+        run: |
+          if [ "${{ github.event.inputs.full }}" = "true" ]; then
+            python3 scripts/update.py --full --backtest 100
+          else
+            python3 scripts/update.py --backtest 100
+          fi
+
+      - name: Save fetch diagnostics on failure
+        if: failure()
+        run: |
+          if [ -f data/fetch_debug.txt ]; then
+            {
+              echo "### Fetch Diagnostics"
+              echo '```'
+              cat data/fetch_debug.txt
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/fetch_debug.txt
+            if ! git diff --cached --quiet; then
+              git commit -m "chore(debug): save fetch diagnostics"
+              git push
+            fi
+          fi
+
+      - name: Commit updated data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(data): 双色球 update"
+            git push
+          else
+            echo "No data changes to commit."
+          fi
+
+      - name: Prepare Pages artifact
+        run: |
+          rm -rf _site
+          mkdir -p _site/data
+          cp -r site/* _site/
+          cp data/stats.json _site/data/
+          cp data/predictions.json _site/data/
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
