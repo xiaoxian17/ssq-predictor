@@ -85,7 +85,7 @@ def _build_ball_features(
 class XGBoostSSQ:
     """使用原生 xgb.DMatrix / xgb.train，无需 scikit-learn。"""
 
-    def __init__(self, max_draws: int = 300):
+    def __init__(self, max_draws: int = 250):
         self.max_draws = max_draws
         self.red_booster = None
         self.blue_booster = None
@@ -116,15 +116,15 @@ class XGBoostSSQ:
             "eval_metric": "logloss",
             "seed": 42,
             "verbosity": 0,
-            "nthread": 4,
+            "nthread": 1,
         }
         self.red_booster = xgb.train(
-            params, xgb.DMatrix(np.asarray(Xr), label=np.asarray(yr)), num_boost_round=40
+            params, xgb.DMatrix(np.asarray(Xr), label=np.asarray(yr)), num_boost_round=35
         )
         self.blue_booster = xgb.train(
             {**params, "seed": 137},
             xgb.DMatrix(np.asarray(Xb), label=np.asarray(yb)),
-            num_boost_round=30,
+            num_boost_round=25,
         )
         return self
 
@@ -176,7 +176,7 @@ if torch is not None:
 
 
 class _TorchSSQWrapper:
-    def __init__(self, arch: str, seq_len: int = 12, max_samples: int = 1800, epochs: int = 8):
+    def __init__(self, arch: str, seq_len: int = 12, max_samples: int = 1200, epochs: int = 6):
         self.arch = arch
         self.seq_len = seq_len
         self.max_samples = max_samples
@@ -186,6 +186,7 @@ class _TorchSSQWrapper:
     def fit(self, history: List[Dict]) -> "_TorchSSQWrapper":
         if torch is None or len(history) < self.seq_len + 20:
             return self
+        torch.set_num_threads(1)
         torch.manual_seed(42 if self.arch == "lstm" else 137)
         reds, blues = _encode_history(history)
         vec = np.concatenate([reds, blues], axis=1)
