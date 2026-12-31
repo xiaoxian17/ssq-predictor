@@ -3,7 +3,7 @@ name: Daily Update & Deploy
 on:
   schedule:
     # 每周二、四、日北京时间 22:00（UTC 14:00，双色球 21:15 开奖后）自动更新
-    - cron: "0 14 * * 0,2,4"
+    - cron: "17 14 * * 0,2,4"
   workflow_dispatch:
     inputs:
       full:
