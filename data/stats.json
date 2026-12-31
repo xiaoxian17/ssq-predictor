@@ -1,19 +1,19 @@
 {
-  "updated_at": "2026-12-30 23:15:40 CST",
-  "latest_draw_issue": "26150",
-  "latest_draw_date": "2026-12-29",
+  "updated_at": "2027-01-01 02:47:10 CST",
+  "latest_draw_issue": "26151",
+  "latest_draw_date": "2026-12-31",
   "latest_draw_red": [
     5,
-    7,
     15,
-    18,
-    27,
-    32
+    16,
+    17,
+    22,
+    31
   ],
-  "latest_draw_blue": 3,
-  "next_issue": "26151",
-  "next_date": "2026-12-31",
-  "history_count": 3547,
+  "latest_draw_blue": 8,
+  "next_issue": "26152",
+  "next_date": "2027-01-03",
+  "history_count": 3548,
   "settled_backtest_count": 100,
   "random_red_avg": 1.091,
   "random_blue_pct": 6.25,
@@ -27,6 +27,16 @@
       "blue_hit_pct": 6.0,
       "win_count": 7,
       "prize_total": 40
+    },
+    {
+      "model": "hedge",
+      "label": "动态加权",
+      "color": "#fbbf24",
+      "issues": 100,
+      "avg_red_hit": 1.2,
+      "blue_hit_pct": 5.0,
+      "win_count": 7,
+      "prize_total": 45
     },
     {
       "model": "gap",
@@ -43,30 +53,30 @@
       "label": "集成投票",
       "color": "#eab308",
       "issues": 100,
-      "avg_red_hit": 1.17,
-      "blue_hit_pct": 5.0,
-      "win_count": 5,
-      "prize_total": 25
+      "avg_red_hit": 1.14,
+      "blue_hit_pct": 4.0,
+      "win_count": 6,
+      "prize_total": 40
     },
     {
-      "model": "hedge",
-      "label": "动态加权",
-      "color": "#fbbf24",
-      "issues": 100,
-      "avg_red_hit": 1.15,
-      "blue_hit_pct": 5.0,
-      "win_count": 5,
-      "prize_total": 25
-    },
-    {
-      "model": "xgboost",
-      "label": "XGBoost",
-      "color": "#14b8a6",
+      "model": "logreg",
+      "label": "逻辑加权",
+      "color": "#f97316",
       "issues": 100,
       "avg_red_hit": 1.13,
       "blue_hit_pct": 4.0,
-      "win_count": 5,
-      "prize_total": 30
+      "win_count": 4,
+      "prize_total": 20
+    },
+    {
+      "model": "transformer",
+      "label": "Transformer",
+      "color": "#f43f5e",
+      "issues": 100,
+      "avg_red_hit": 1.13,
+      "blue_hit_pct": 3.0,
+      "win_count": 3,
+      "prize_total": 15
     },
     {
       "model": "bayesian",
@@ -79,21 +89,11 @@
       "prize_total": 45
     },
     {
-      "model": "logreg",
-      "label": "逻辑加权",
-      "color": "#f97316",
-      "issues": 100,
-      "avg_red_hit": 1.12,
-      "blue_hit_pct": 4.0,
-      "win_count": 4,
-      "prize_total": 20
-    },
-    {
       "model": "random",
       "label": "随机基线",
       "color": "#64748b",
       "issues": 100,
-      "avg_red_hit": 1.1,
+      "avg_red_hit": 1.12,
       "blue_hit_pct": 7.0,
       "win_count": 8,
       "prize_total": 45
@@ -109,21 +109,11 @@
       "prize_total": 60
     },
     {
-      "model": "lstm",
-      "label": "LSTM",
-      "color": "#6366f1",
+      "model": "xgboost",
+      "label": "XGBoost",
+      "color": "#14b8a6",
       "issues": 100,
       "avg_red_hit": 1.08,
-      "blue_hit_pct": 6.0,
-      "win_count": 6,
-      "prize_total": 30
-    },
-    {
-      "model": "transformer",
-      "label": "Transformer",
-      "color": "#f43f5e",
-      "issues": 100,
-      "avg_red_hit": 1.05,
       "blue_hit_pct": 4.0,
       "win_count": 4,
       "prize_total": 20
@@ -133,7 +123,7 @@
       "label": "共现矩阵",
       "color": "#ec4899",
       "issues": 100,
-      "avg_red_hit": 1.04,
+      "avg_red_hit": 1.06,
       "blue_hit_pct": 8.0,
       "win_count": 8,
       "prize_total": 45
@@ -143,68 +133,78 @@
       "label": "马尔可夫链",
       "color": "#a855f7",
       "issues": 100,
-      "avg_red_hit": 1.03,
+      "avg_red_hit": 1.05,
       "blue_hit_pct": 4.0,
       "win_count": 4,
       "prize_total": 20
+    },
+    {
+      "model": "lstm",
+      "label": "LSTM",
+      "color": "#6366f1",
+      "issues": 100,
+      "avg_red_hit": 1.02,
+      "blue_hit_pct": 5.0,
+      "win_count": 5,
+      "prize_total": 25
     }
   ],
   "red_tiers": [
     {
       "tier": "≥4票",
-      "hits": 138,
-      "total": 700,
-      "rate_pct": 19.71
+      "hits": 140,
+      "total": 702,
+      "rate_pct": 19.94
     },
     {
       "tier": "3票",
-      "hits": 77,
-      "total": 425,
-      "rate_pct": 18.12
+      "hits": 72,
+      "total": 412,
+      "rate_pct": 17.48
     },
     {
       "tier": "2票",
-      "hits": 107,
-      "total": 634,
-      "rate_pct": 16.88
+      "hits": 117,
+      "total": 662,
+      "rate_pct": 17.67
     },
     {
       "tier": "1票",
       "hits": 147,
-      "total": 822,
-      "rate_pct": 17.88
+      "total": 834,
+      "rate_pct": 17.63
     },
     {
       "tier": "0票",
-      "hits": 131,
-      "total": 719,
-      "rate_pct": 18.22
+      "hits": 124,
+      "total": 690,
+      "rate_pct": 17.97
     }
   ],
   "blue_tiers": [
     {
       "tier": "≥3票",
-      "hits": 7,
-      "total": 127,
-      "rate_pct": 5.51
+      "hits": 8,
+      "total": 134,
+      "rate_pct": 5.97
     },
     {
       "tier": "2票",
-      "hits": 5,
-      "total": 140,
-      "rate_pct": 3.57
+      "hits": 3,
+      "total": 127,
+      "rate_pct": 2.36
     },
     {
       "tier": "1票",
       "hits": 32,
-      "total": 435,
-      "rate_pct": 7.36
+      "total": 439,
+      "rate_pct": 7.29
     },
     {
       "tier": "0票",
-      "hits": 56,
-      "total": 898,
-      "rate_pct": 6.24
+      "hits": 57,
+      "total": 900,
+      "rate_pct": 6.33
     }
   ]
 }
